@@ -154,6 +154,27 @@ export interface NextStep {
 	path?: string;
 }
 
+/** One error the analyzer found in a car's app or an extension. */
+export interface CodeProblem {
+	severity: 'error' | 'warning' | 'info';
+	code: string;
+	/** The file, relative to the app or the extension it is in. */
+	file: string;
+	line: number;
+	message: string;
+}
+
+/**
+ * The errors in one package, as a log line carries them when a change does not build (or
+ * the app already had errors): every one of them, not only the few in its text.
+ */
+export interface CodeProblems {
+	/** The extension they are in, null for the car's app itself. */
+	package: string | null;
+	title: string | null;
+	problems: CodeProblem[];
+}
+
 /** One thing `doctor` checked on this computer. */
 export interface DoctorCheck {
 	id: string;
