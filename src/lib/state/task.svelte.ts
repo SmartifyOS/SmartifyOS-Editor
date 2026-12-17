@@ -1,3 +1,4 @@
+import type { CarLogin } from '../../../shared/api.ts';
 import type { CliEvent, LogLevel, ResultEvent } from '../../../shared/cli.ts';
 import type { Problem } from './editor.svelte.ts';
 
@@ -27,6 +28,8 @@ export interface TaskSpec {
 	 * installer needs first.
 	 */
 	linuxGuide?: boolean;
+	/** How to log into the car, for a command that goes onto it over the network (`--ssh`). */
+	car?: CarLogin;
 }
 
 export type TaskLine =

@@ -142,7 +142,9 @@
 						<span class="font-medium">Fill in the settings it offers</span>
 						<p class="text-muted">
 							Pick a username and password, SmartifyOS runs as that user. Add your Wi-Fi too, unless
-							the Pi has a network cable: installing SmartifyOS needs the internet.
+							the Pi has a network cable: installing SmartifyOS needs the internet. Under
+							<b class="text-fg">Services</b>, switch on <b class="text-fg">SSH</b> with a password, so
+							SmartifyOS can go onto it over the network too.
 						</p>
 					</div>
 				</li>
@@ -237,8 +239,10 @@
 						<p class="text-muted">
 							When it asks what software to install, untick
 							<b class="text-fg">Debian desktop environment</b> and <b class="text-fg">GNOME</b>,
-							and leave only <b class="text-fg">standard system utilities</b> ticked. SmartifyOS brings
-							its own screen. Once it restarts, take the stick out and log in.
+							and leave <b class="text-fg">SSH server</b> and
+							<b class="text-fg">standard system utilities</b> ticked. SmartifyOS brings its own screen,
+							and the SSH server lets it go onto the car over the network too. Once it restarts, take
+							the stick out and log in.
 						</p>
 					</div>
 				</li>
@@ -309,6 +313,12 @@ bash /mnt/smartify-os/install.sh</pre>
 			<p class="text-muted">
 				The car needs the internet while it installs, even when SmartifyOS was built on this
 				computer: it downloads what SmartifyOS needs from Linux. Updates later usually need none.
+			</p>
+			<p class="text-muted">
+				While the car's computer is on the same network as this one (on your desk, say), there is no
+				need for a stick: pick <b class="text-fg">Install over the network</b> in the Export menu
+				instead, with the username and password from before. Typing
+				<code class="font-mono">hostname -I</code> on the car shows its address.
 			</p>
 		</div>
 	</li>

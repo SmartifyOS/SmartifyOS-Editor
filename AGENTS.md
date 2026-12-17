@@ -30,6 +30,7 @@ electron/projects.ts the open project and the recent ones, read through the CLI
 electron/watch.ts    the open project's lib/ and pubspec.yaml, so an edit in VS Code shows in the window
 electron/vscode.ts   finding VS Code where it installs itself, and opening a folder in it
 electron/store.ts    what the editor remembers, one JSON file in userData
+electron/cars.ts     the car each project goes onto over the network, its password encrypted
 electron/settings.ts what the settings page changes, and what each is by default
 resources/           the app icons, made from icon-source.png by scripts/make-icons.py
 src/lib/state/       the window's reactive state (editor.svelte.ts), the only user of window.smartify
@@ -96,6 +97,10 @@ When the editor finds no CLI at all it installs it, by itself and in the task di
 ## Getting Linux onto the car
 
 An installer needs Linux on the car's computer first (Debian 13, or Raspberry Pi OS Lite on a Pi, as `LINUX_SYSTEM.md` in the SmartifyOS repository says). Neither the editor nor the CLI writes it onto a card or stick, since that needs admin rights and can erase the wrong drive. `LinuxGuideDialog` says how instead, step by step: what to download, and which program writes it on this computer (Raspberry Pi Imager for a Pi, Rufus on Windows, balenaEtcher elsewhere). It opens from the Export menu, the start screen, and the task dialog once an installer is exported (`linuxGuide` on the task).
+
+## Putting it on the car over the network
+
+Besides a USB stick, an installer or update can go straight onto a car on the same network (its computer still on the desk, say), with the CLI's `export installer --ssh user@address` and `export update --ssh`. The Export menu and the inspector offer them as "Install over the network" and "Update over the network" (`overNetwork` in `src/lib/exports.ts`), which open `CarLoginDialog` first: the username, the address and the password, with a switch to remember it. Everything else (where SmartifyOS is built, the downloads) the CLI asks in the task dialog, as it does for a stick. The login goes with the task (`car` on `TaskSpec`) to `cli.start`, and `electron/cars.ts` remembers it for the project, the password only encrypted with `safeStorage` and only when asked to (not on a Linux without a keyring). The password never goes back to the window: the main process hands it to the CLI as `SMARTIFY_OS_SSH_PASSWORD`, and the CLI hands it to `ssh` and to `sudo` on the car. An empty password takes the remembered one, or else this computer's SSH keys.
 
 ## Creating a car
 

@@ -1,3 +1,4 @@
+import type { CarLogin } from '../../shared/api.ts';
 import type {
 	BarChoice,
 	CarLookName,
@@ -99,6 +100,20 @@ export const commands = {
 		args: ['export', 'update'],
 		changes: 'nothing'
 	}),
+	/** An installer, straight onto the car over the network, which then restarts into it. */
+	installOverNetwork: (car: CarLogin): TaskSpec => ({
+		title: 'Install on the car',
+		args: ['export', 'installer', '--ssh', carAddress(car)],
+		changes: 'nothing',
+		car
+	}),
+	/** An update, straight onto the car over the network, which then runs the new version. */
+	updateOverNetwork: (car: CarLogin): TaskSpec => ({
+		title: 'Update the car',
+		args: ['export', 'update', '--ssh', carAddress(car)],
+		changes: 'nothing',
+		car
+	}),
 	exportAndroid: (): TaskSpec => ({
 		title: 'Export for Android',
 		args: ['export', 'android'],
@@ -114,6 +129,11 @@ export const commands = {
 		changes: 'nothing'
 	})
 };
+
+/** Internal: who logs in where, the way the CLI's `--ssh` takes it: `pi@192.168.1.20`. */
+function carAddress(car: CarLogin): string {
+	return `${car.user.trim()}@${car.address.trim()}`;
+}
 
 /** A change to how the car looks, as the inspector makes it. Anything left out stays. */
 export interface LookChange {

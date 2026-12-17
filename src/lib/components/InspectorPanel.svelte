@@ -20,7 +20,7 @@
 	import type { DeviceInfo, PackageInfo, Part, SettingsPageInfo } from '../../../shared/cli.ts';
 	import { linkCopy } from '#lib/carActions.ts';
 	import { commands } from '#lib/commands.ts';
-	import { exportsFor } from '#lib/exports.ts';
+	import { exportsFor, startExport } from '#lib/exports.ts';
 	import { editor } from '#lib/state/editor.svelte.ts';
 	import type { TaskSpec } from '#lib/state/task.svelte.ts';
 	import { canShow, kindWords, partKey } from '#lib/parts.ts';
@@ -197,10 +197,11 @@
 
 		<InspectorSection title="Put it on your car">
 			<p class="text-[13px] text-muted">
-				SmartifyOS goes onto the car on a USB stick, or onto a tablet over its cable.
+				SmartifyOS goes onto the car on a USB stick, over the network while the car is on your desk,
+				or onto a tablet over its cable.
 			</p>
 			{#each exportsFor(project) as choice (choice.label)}
-				{@render action(choice.icon, choice.label, run(choice.task))}
+				{@render action(choice.icon, choice.label, () => startExport(choice))}
 			{/each}
 		</InspectorSection>
 

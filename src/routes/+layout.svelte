@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import type { LayoutProps } from './$types';
 	import AddExtensionDialog from '#lib/components/AddExtensionDialog.svelte';
+	import CarLoginDialog from '#lib/components/CarLoginDialog.svelte';
 	import LinuxGuideDialog from '#lib/components/LinuxGuideDialog.svelte';
 	import NewCarDialog from '#lib/components/NewCarDialog.svelte';
 	import NewPartDialog from '#lib/components/NewPartDialog.svelte';
@@ -72,6 +73,10 @@
 
 {#if editor.vscodeDialog}
 	<VsCodeDialog {...editor.vscodeDialog} />
+{/if}
+
+{#if editor.carLoginDialog}
+	<CarLoginDialog kind={editor.carLoginDialog.kind} />
 {/if}
 
 {#if editor.linuxGuide}

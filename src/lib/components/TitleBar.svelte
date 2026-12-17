@@ -17,7 +17,7 @@
 	import { page } from '$app/state';
 	import icon from '#lib/assets/icon.png';
 	import { clickOutside, coversViewport } from '#lib/attachments.ts';
-	import { exportsFor } from '#lib/exports.ts';
+	import { exportsFor, startExport } from '#lib/exports.ts';
 	import { shortcut } from '#lib/shortcuts.ts';
 	import { editor } from '#lib/state/editor.svelte.ts';
 	import Button from './ui/Button.svelte';
@@ -173,7 +173,7 @@
 						<button
 							type="button"
 							class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-hover"
-							onclick={() => pick(() => void editor.runTask(choice.task))}
+							onclick={() => pick(() => startExport(choice))}
 						>
 							<choice.icon class="mt-0.5 size-4 shrink-0 text-muted" />
 							<span class="flex flex-col">
