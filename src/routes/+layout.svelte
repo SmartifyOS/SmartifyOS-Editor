@@ -80,7 +80,7 @@
 {/if}
 
 {#if editor.linuxGuide}
-	<LinuxGuideDialog exported={editor.linuxGuide.exported} />
+	<LinuxGuideDialog exported={editor.linuxGuide.exported} route={editor.linuxGuide.route} />
 {/if}
 
 {#if prompt}

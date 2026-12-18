@@ -20,7 +20,7 @@
 	import type { DeviceInfo, PackageInfo, Part, SettingsPageInfo } from '../../../shared/cli.ts';
 	import { linkCopy } from '#lib/carActions.ts';
 	import { commands } from '#lib/commands.ts';
-	import { exportsFor, startExport } from '#lib/exports.ts';
+	import { exportsFor, isGroup } from '#lib/exports.ts';
 	import { editor } from '#lib/state/editor.svelte.ts';
 	import type { TaskSpec } from '#lib/state/task.svelte.ts';
 	import { canShow, kindWords, partKey } from '#lib/parts.ts';
@@ -196,12 +196,20 @@
 		</InspectorSection>
 
 		<InspectorSection title="Put it on your car">
-			<p class="text-[13px] text-muted">
-				SmartifyOS goes onto the car on a USB stick, over the network while the car is on your desk,
-				or onto a tablet over its cable.
-			</p>
-			{#each exportsFor(project) as choice (choice.label)}
-				{@render action(choice.icon, choice.label, () => startExport(choice))}
+			{#each exportsFor(project) as entry (entry.label)}
+				<div class="flex flex-col gap-1.5 pt-1">
+					<div class="flex flex-col">
+						<span class="text-[13px] font-medium">{entry.label}</span>
+						<span class="text-xs text-muted">{entry.hint}</span>
+					</div>
+					{#if isGroup(entry)}
+						{#each entry.choices as choice (choice.label)}
+							{@render action(choice.icon, choice.label, choice.start)}
+						{/each}
+					{:else}
+						{@render action(entry.icon, 'Export', entry.start)}
+					{/if}
+				</div>
 			{/each}
 		</InspectorSection>
 

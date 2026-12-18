@@ -116,9 +116,9 @@ class Editor {
 	>();
 	/**
 	 * Set while the guide to getting Linux onto the car's computer is open, `exported` when it
-	 * was opened right after exporting an installer.
+	 * was opened right after exporting an installer, `route` when it is clear how SmartifyOS goes on.
 	 */
-	linuxGuide = $state<{ exported: boolean } | undefined>();
+	linuxGuide = $state<{ exported?: boolean; route?: 'usb' | 'network' } | undefined>();
 	/** Set while the dialog asking how to log into the car over the network is open. */
 	carLoginDialog = $state<{ kind: 'installer' | 'update' } | undefined>();
 

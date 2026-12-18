@@ -63,7 +63,7 @@
 
 	function openGuide() {
 		close();
-		editor.linuxGuide = { exported: false };
+		editor.linuxGuide = { route: 'network' };
 	}
 
 	function onKey(event: KeyboardEvent) {

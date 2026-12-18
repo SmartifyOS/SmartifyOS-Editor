@@ -167,7 +167,7 @@
 							size="sm"
 							onclick={() => {
 								editor.dismissTask();
-								editor.linuxGuide = { exported: true };
+								editor.linuxGuide = { exported: true, route: 'usb' };
 							}}
 						>
 							<BookOpen /> Get the car's computer ready
