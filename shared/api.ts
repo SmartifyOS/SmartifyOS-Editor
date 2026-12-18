@@ -118,7 +118,7 @@ export interface ConsoleLine {
 	id: number;
 	/** Which job printed it. */
 	source: 'preview' | 'cli';
-	level: 'info' | 'warn' | 'error' | 'success' | 'output' | 'stderr' | 'step';
+	level: 'info' | 'warn' | 'error' | 'success' | 'output' | 'step';
 	text: string;
 	time: number;
 }
