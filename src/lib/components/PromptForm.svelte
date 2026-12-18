@@ -43,17 +43,14 @@
 		</h2>
 
 		{#if prompt.kind === 'select'}
+			<!-- A click answers, so no option is shown as picked beforehand (the CLI's default
+			     would make it look like a choice that still needs a Continue). -->
 			<div class="-mx-1 flex max-h-80 flex-col gap-1 overflow-auto px-1">
 				{#each prompt.options ?? [] as option, index (index)}
 					<button
 						type="button"
 						disabled={open.answered}
-						class={[
-							'flex flex-col rounded-xl border px-3.5 py-2.5 text-left transition-colors',
-							option.value === prompt.initialValue
-								? 'border-primary/50 bg-primary/10'
-								: 'border-line bg-tint hover:bg-hover'
-						]}
+						class="flex flex-col rounded-xl border border-line bg-tint px-3.5 py-2.5 text-left transition-colors hover:bg-hover"
 						onclick={() => editor.answer(open, option.value)}
 					>
 						<span class="font-medium">{option.label}</span>
