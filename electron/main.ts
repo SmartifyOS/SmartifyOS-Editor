@@ -1,8 +1,9 @@
 import { isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, screen, shell } from 'electron';
-import { channels, type Rect, type Settings } from '../shared/api.ts';
+import { type CarLogin, channels, type Rect, type Settings } from '../shared/api.ts';
 import type { AppReply } from '../shared/cli.ts';
+import { canRemember, passwordVariable, savedCar, useCar } from './cars.ts';
 import { catalogExtensions } from './catalog.ts';
 import { cliEnv } from './cli/environment.ts';
 import { InstallJob } from './cli/install.ts';
@@ -168,12 +169,13 @@ function registerIpc(): void {
 	ipcMain.on(channels.windowClose, () => window?.close());
 
 	ipcMain.handle(channels.cliStatus, () => cliStatus(true));
-	ipcMain.handle(channels.cliStart, async (_event, args: string[]) => {
+	ipcMain.handle(channels.cliStart, async (_event, args: string[], car?: CarLogin) => {
 		const cli = await cliStatus();
 		if (!cli.found) throw new Error(cli.reason);
+		const password = car ? useCar(currentProject()?.path, car) : undefined;
 		const job = new CliJob(cli.path, args, {
 			cwd: currentProject()?.path,
-			env: await cliEnv(),
+			env: await cliEnv(password ? { [passwordVariable]: password } : {}),
 			interactive: true
 		});
 		track(job, 'cli');
@@ -268,6 +270,8 @@ function registerIpc(): void {
 		})
 	);
 	ipcMain.handle(channels.catalogExtensions, () => catalogExtensions());
+	ipcMain.handle(channels.carsSaved, () => savedCar(currentProject()?.path));
+	ipcMain.handle(channels.carsCanRemember, () => canRemember());
 	ipcMain.handle(channels.vscodeOpen, (_event, folder?: string, file?: string, line?: number) => {
 		const project = currentProject();
 		if (!project) return { ok: false, missing: false, message: 'No project is open.' };

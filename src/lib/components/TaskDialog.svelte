@@ -11,6 +11,7 @@
 	import type { Task } from '#lib/state/task.svelte.ts';
 	import type { DoctorCheck } from '../../../shared/cli.ts';
 	import CheckRow from './CheckRow.svelte';
+	import CodeProblemList, { isCodeProblems } from './CodeProblemList.svelte';
 	import PromptForm from './PromptForm.svelte';
 	import Button from './ui/Button.svelte';
 
@@ -99,7 +100,15 @@
 						{:else}
 							<CircleX class="mt-0.5 size-4 shrink-0 text-bad" />
 						{/if}
-						<span class="whitespace-pre-line">{line.text}</span>
+						{#if isCodeProblems(line.data)}
+							<!-- The text only lists the first few, the list has every one, each to open. -->
+							<div class="flex min-w-0 flex-1 flex-col gap-1.5">
+								<span>{line.text.split('\n')[0]}</span>
+								<CodeProblemList group={line.data} />
+							</div>
+						{:else}
+							<span class="whitespace-pre-line">{line.text}</span>
+						{/if}
 					</div>
 				{:else if line.level === 'success'}
 					<div class="flex gap-2.5">
@@ -158,7 +167,7 @@
 							size="sm"
 							onclick={() => {
 								editor.dismissTask();
-								editor.linuxGuide = { exported: true };
+								editor.linuxGuide = { exported: true, route: 'usb' };
 							}}
 						>
 							<BookOpen /> Get the car's computer ready

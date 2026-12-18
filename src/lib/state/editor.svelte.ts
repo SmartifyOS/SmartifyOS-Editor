@@ -1,4 +1,5 @@
 import type {
+	CarLogin,
 	CliStatus,
 	ConsoleLine,
 	OpenResult,
@@ -115,9 +116,11 @@ class Editor {
 	>();
 	/**
 	 * Set while the guide to getting Linux onto the car's computer is open, `exported` when it
-	 * was opened right after exporting an installer.
+	 * was opened right after exporting an installer, `route` when it is clear how SmartifyOS goes on.
 	 */
-	linuxGuide = $state<{ exported: boolean } | undefined>();
+	linuxGuide = $state<{ exported?: boolean; route?: 'usb' | 'network' } | undefined>();
+	/** Set while the dialog asking how to log into the car over the network is open. */
+	carLoginDialog = $state<{ kind: 'installer' | 'update' } | undefined>();
 
 	readonly running = $derived(
 		this.preview.status === 'starting' ||
@@ -376,7 +379,7 @@ class Editor {
 		if (stopped) await window.smartify.preview.stop();
 		let result: ResultEvent;
 		try {
-			const job = await this.startCli(spec.args, (event) => task.handle(event));
+			const job = await this.startCli(spec.args, (event) => task.handle(event), spec.car);
 			task.jobId = job.jobId;
 			result = await job.result;
 		} catch (error) {
@@ -442,13 +445,20 @@ class Editor {
 		).result;
 	}
 
-	/** Internal: starts `smartify-os <args>`, and resolves with its job id and its result. */
+	/**
+	 * Internal: starts `smartify-os <args>`, logging into `car` when it goes onto one over the
+	 * network, and resolves with its job id and its result.
+	 */
 	private async startCli(
 		args: string[],
-		onEvent?: (event: CliEvent) => void
+		onEvent?: (event: CliEvent) => void,
+		car?: CarLogin
 	): Promise<{ jobId: string; result: Promise<ResultEvent> }> {
 		// Arguments can come out of state (a doctor's fix), which IPC cannot send as it is.
-		return await this.follow(window.smartify.cli.start($state.snapshot(args)), onEvent);
+		return await this.follow(
+			window.smartify.cli.start($state.snapshot(args), car && $state.snapshot(car)),
+			onEvent
+		);
 	}
 
 	/** Internal: follows the job whose id `started` resolves with, until its result. */

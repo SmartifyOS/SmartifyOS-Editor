@@ -5,7 +5,8 @@
 	import Plus from '~icons/lucide/plus';
 	import ExternalLink from '~icons/lucide/external-link';
 	import HardDriveDownload from '~icons/lucide/hard-drive-download';
-	import BookOpen from '~icons/lucide/book-open';
+	import ChevronLeft from '~icons/lucide/chevron-left';
+	import ChevronRight from '~icons/lucide/chevron-right';
 	import VsCode from '~icons/logos/visual-studio-code';
 	import Play from '~icons/lucide/play';
 	import Square from '~icons/lucide/square';
@@ -17,7 +18,7 @@
 	import { page } from '$app/state';
 	import icon from '#lib/assets/icon.png';
 	import { clickOutside, coversViewport } from '#lib/attachments.ts';
-	import { exportsFor } from '#lib/exports.ts';
+	import { exportsFor, isGroup, type ExportGroup } from '#lib/exports.ts';
 	import { shortcut } from '#lib/shortcuts.ts';
 	import { editor } from '#lib/state/editor.svelte.ts';
 	import Button from './ui/Button.svelte';
@@ -28,6 +29,8 @@
 	let menuOpen = $state(false);
 	const onSettings = $derived(page.route.id === '/settings');
 	let exportOpen = $state(false);
+	/** The group the Export menu shows the choices of, or none for its first page. */
+	let exportGroup = $state<ExportGroup>();
 	let projectMenu = $state<HTMLElement>();
 	let exportMenu = $state<HTMLElement>();
 
@@ -42,8 +45,13 @@
 
 	function pick(action: () => void) {
 		menuOpen = false;
-		exportOpen = false;
+		closeExport();
 		action();
+	}
+
+	function closeExport() {
+		exportOpen = false;
+		exportGroup = undefined;
 	}
 
 	const exportable = $derived(exportsFor(editor.project));
@@ -157,7 +165,7 @@
 				size="sm"
 				aria-expanded={exportOpen}
 				disabled={editor.busy || !editor.cli?.found}
-				onclick={() => (exportOpen = !exportOpen)}
+				onclick={() => (exportOpen ? closeExport() : (exportOpen = true))}
 			>
 				<HardDriveDownload /> Export
 				<ChevronDown class="text-muted" />
@@ -166,34 +174,44 @@
 			{#if exportOpen}
 				<div
 					{@attach coversViewport}
-					{@attach clickOutside(() => (exportOpen = false), exportMenu)}
+					{@attach clickOutside(closeExport, exportMenu)}
 					class="absolute top-10 right-0 z-50 w-[19rem] rounded-xl p-1 shadow-float glass no-drag"
 				>
-					{#each exportable as choice (choice.label)}
+					{#if exportGroup}
+						{@const group = exportGroup}
 						<button
 							type="button"
-							class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-hover"
-							onclick={() => pick(() => void editor.runTask(choice.task))}
+							class="flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-left text-sm font-medium hover:bg-hover"
+							onclick={() => (exportGroup = undefined)}
 						>
-							<choice.icon class="mt-0.5 size-4 shrink-0 text-muted" />
-							<span class="flex flex-col">
-								<span class="text-sm">{choice.label}</span>
-								<span class="text-xs text-faint">{choice.hint}</span>
-							</span>
+							<ChevronLeft class="size-4 text-muted" />
+							{group.label}
 						</button>
-					{/each}
-					<div class="mx-1 my-1 h-px bg-line"></div>
-					<button
-						type="button"
-						class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-hover"
-						onclick={() => pick(() => (editor.linuxGuide = { exported: false }))}
-					>
-						<BookOpen class="mt-0.5 size-4 shrink-0 text-muted" />
-						<span class="flex flex-col">
-							<span class="text-sm">Get the car's computer ready</span>
-							<span class="text-xs text-faint">Putting Linux on it, step by step</span>
-						</span>
-					</button>
+						<div class="mx-1 my-1 h-px bg-line"></div>
+						{#each group.choices as choice (choice.label)}
+							{@render exportRow(choice.icon, choice.label, choice.hint, () => pick(choice.start))}
+						{/each}
+						{#if group.extras}
+							<div class="mx-1 my-1 h-px bg-line"></div>
+							{#each group.extras as extra (extra.label)}
+								{@render exportRow(extra.icon, extra.label, extra.hint, () => pick(extra.start))}
+							{/each}
+						{/if}
+					{:else}
+						{#each exportable as entry (entry.label)}
+							{#if isGroup(entry)}
+								{@render exportRow(
+									entry.icon,
+									entry.label,
+									entry.hint,
+									() => (exportGroup = entry),
+									true
+								)}
+							{:else}
+								{@render exportRow(entry.icon, entry.label, entry.hint, () => pick(entry.start))}
+							{/if}
+						{/each}
+					{/if}
 				</div>
 			{/if}
 		</div>
@@ -210,6 +228,27 @@
 		</Button>
 	{/if}
 </header>
+
+{#snippet exportRow(
+	Icon: typeof FolderOpen,
+	label: string,
+	hint: string,
+	onclick: () => void,
+	more = false
+)}
+	<button
+		type="button"
+		class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-hover"
+		{onclick}
+	>
+		<Icon class="mt-0.5 size-4 shrink-0 text-muted" />
+		<span class="flex min-w-0 flex-1 flex-col">
+			<span class="text-sm">{label}</span>
+			<span class="text-xs text-faint">{hint}</span>
+		</span>
+		{#if more}<ChevronRight class="mt-0.5 size-4 shrink-0 text-muted" />{/if}
+	</button>
+{/snippet}
 
 {#snippet item(Icon: typeof FolderOpen, text: string, action: () => void)}
 	<button

@@ -62,6 +62,26 @@ export interface Settings {
 	newCarFolder: string | null;
 }
 
+/** How to log into the car over the network (SSH), as the window asks for it. */
+export interface CarLogin {
+	/** Who to log in as, the user SmartifyOS runs as on the car. */
+	user: string;
+	/** Where the car is, `192.168.1.20`, with `:port` when it is not 22. */
+	address: string;
+	/** Empty takes the one remembered, or else logs in with this computer's SSH keys. */
+	password: string;
+	/** Keeps the password for next time, encrypted by the system. Off forgets one kept. */
+	remember: boolean;
+}
+
+/** The car the open project went onto over the network last time. */
+export interface SavedCar {
+	user: string;
+	address: string;
+	/** Whether its password is remembered. */
+	passwordSaved: boolean;
+}
+
 export type VsCodeResult =
 	{ ok: true } | { ok: false; missing: true } | { ok: false; missing: false; message: string };
 
@@ -98,7 +118,7 @@ export interface ConsoleLine {
 	id: number;
 	/** Which job printed it. */
 	source: 'preview' | 'cli';
-	level: 'info' | 'warn' | 'error' | 'success' | 'output' | 'stderr' | 'step';
+	level: 'info' | 'warn' | 'error' | 'success' | 'output' | 'step';
 	text: string;
 	time: number;
 }
@@ -138,8 +158,12 @@ export interface SmartifyApi {
 	};
 	cli: {
 		status(): Promise<CliStatus>;
-		/** Starts `smartify-os <args> --json` in the open project. Resolves with the job id. */
-		start(args: string[]): Promise<string>;
+		/**
+		 * Starts `smartify-os <args> --json` in the open project. Resolves with the job id. With
+		 * a car, its password goes to the CLI (`--ssh` in `args` says where), and the login is
+		 * remembered for the project.
+		 */
+		start(args: string[], car?: CarLogin): Promise<string>;
 		answer(jobId: string, promptId: string, value: unknown): void;
 		cancel(jobId: string, promptId?: string): void;
 		/** Stops a job and everything it started, before it is done. */
@@ -217,6 +241,13 @@ export interface SmartifyApi {
 		/** The extensions the editor recommends. */
 		extensions(): Promise<CatalogExtension[]>;
 	};
+	/** The car the open project goes onto over the network, see electron/cars.ts. */
+	cars: {
+		/** The login used last for the open project, undefined before the first. */
+		saved(): Promise<SavedCar | undefined>;
+		/** Whether this computer has a safe place for a password (not every Linux has). */
+		canRemember(): Promise<boolean>;
+	};
 	vscode: {
 		/**
 		 * Opens the car's app in VS Code, or a folder inside it (like a device's) with one of its
@@ -281,6 +312,8 @@ export const channels = {
 	setupNeeded: 'setup:needed',
 	setupDone: 'setup:done',
 	catalogExtensions: 'catalog:extensions',
+	carsSaved: 'cars:saved',
+	carsCanRemember: 'cars:can-remember',
 	vscodeOpen: 'vscode:open',
 	appVersion: 'app:version',
 	updatesState: 'updates:state',

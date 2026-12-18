@@ -13,8 +13,7 @@
 	let follow = $state(true);
 	let list = $state<HTMLDivElement>();
 
-	const isProblem = (line: ConsoleLine) =>
-		line.level === 'error' || line.level === 'warn' || line.level === 'stderr';
+	const isProblem = (line: ConsoleLine) => line.level === 'error' || line.level === 'warn';
 
 	const lines = $derived(
 		onlyProblems ? editor.consoleLines.filter(isProblem) : editor.consoleLines
@@ -27,7 +26,6 @@
 		success: 'text-good',
 		warn: 'text-warn',
 		error: 'text-bad',
-		stderr: 'text-bad/85',
 		output: 'text-fg/80'
 	};
 

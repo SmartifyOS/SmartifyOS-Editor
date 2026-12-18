@@ -22,7 +22,7 @@ const api: SmartifyApi = {
 	},
 	cli: {
 		status: () => ipcRenderer.invoke(channels.cliStatus),
-		start: (args) => ipcRenderer.invoke(channels.cliStart, args),
+		start: (args, car) => ipcRenderer.invoke(channels.cliStart, args, car),
 		answer: (jobId, promptId, value) =>
 			ipcRenderer.send(channels.cliAnswer, jobId, promptId, value),
 		cancel: (jobId, promptId) => ipcRenderer.send(channels.cliCancel, jobId, promptId),
@@ -69,6 +69,10 @@ const api: SmartifyApi = {
 	},
 	catalog: {
 		extensions: () => ipcRenderer.invoke(channels.catalogExtensions)
+	},
+	cars: {
+		saved: () => ipcRenderer.invoke(channels.carsSaved),
+		canRemember: () => ipcRenderer.invoke(channels.carsCanRemember)
 	},
 	vscode: {
 		open: (folder, file, line) => ipcRenderer.invoke(channels.vscodeOpen, folder, file, line)

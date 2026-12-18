@@ -72,7 +72,7 @@ function consoleLineFor(event: CliEvent): Pick<ConsoleLine, 'level' | 'text'> | 
 			return { level: event.status === 'error' ? 'error' : 'step', text: event.text };
 		case 'output':
 			if (!event.text.trim()) return undefined;
-			return { level: event.stream === 'stderr' ? 'stderr' : 'output', text: event.text };
+			return { level: outputLevel(event.text), text: event.text };
 		case 'result':
 			if (event.ok) return undefined;
 			return {
@@ -83,6 +83,30 @@ function consoleLineFor(event: CliEvent): Pick<ConsoleLine, 'level' | 'text'> | 
 			return undefined;
 	}
 }
+
+/**
+ * Internal: how a line a program printed shows up. Which stream it came on says little,
+ * since Flutter, git, ssh and the car's install script print their progress on stderr, so
+ * only a line that says it is an error or a warning is shown as one.
+ */
+function outputLevel(text: string): ConsoleLine['level'] {
+	if (errorLines.some((pattern) => pattern.test(text))) return 'error';
+	if (warningLines.some((pattern) => pattern.test(text))) return 'warn';
+	return 'output';
+}
+
+const errorLines = [
+	/^\s*(error|fatal|failure|exception)\b/i, // error: ..., FAILURE: Build failed
+	/\b(Error|Exception|ERROR|FAILED):/, // lib/main.dart:3:5: Error: ...
+	/^\s*E\/flutter|^\s*\[(ERROR|SEVERE)\]|EXCEPTION CAUGHT BY/, // Flutter and Android logs
+	/^\s+x / // what failed, in the car's install script
+];
+const warningLines = [
+	/^\s*warning\b/i,
+	/\b(Warning|WARNING):/,
+	/^\s*W\/flutter|^\s*\[WARNING\]/,
+	/^\s+! /
+];
 
 // The console, kept here so it survives the window reloading.
 

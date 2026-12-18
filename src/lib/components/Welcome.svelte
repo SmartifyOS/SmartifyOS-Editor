@@ -110,7 +110,7 @@
 				variant="ghost-muted"
 				size="sm"
 				class="col-span-2 justify-self-center"
-				onclick={() => (editor.linuxGuide = { exported: false })}
+				onclick={() => (editor.linuxGuide = {})}
 			>
 				<BookOpen /> How to get the car's computer ready
 			</Button>

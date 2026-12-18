@@ -17,6 +17,11 @@ export interface Stored {
 	settings?: Partial<Settings>;
 	/** Set once the setup that runs after installing has run. */
 	setUp?: boolean;
+	/**
+	 * The car each project went onto over the network last, by the project's folder, see
+	 * electron/cars.ts. `password` is encrypted with `safeStorage`, and base64.
+	 */
+	cars?: Record<string, { user: string; address: string; password?: string }>;
 }
 
 const defaults: Stored = { recentProjects: [] };
